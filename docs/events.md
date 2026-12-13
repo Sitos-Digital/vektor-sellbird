@@ -1,6 +1,6 @@
 # Events and webhooks
 
-Sellbird can tell another tool the moment something happens to a person. Four
+Sellbird can tell another tool the moment something happens to a person. Six
 events exist:
 
 | Event | When |
@@ -9,6 +9,8 @@ events exist:
 | `reply.received` | Someone writes back |
 | `meeting.booked` | A meeting is booked with someone |
 | `stage.changed` | Someone moves to another stage |
+| `email.sent` | An outbox email left the mailbox |
+| `email.bounced` | A bounce was matched to a sent email |
 
 Every event is recorded in the local database in the same write as the change
 it describes, whether or not anything is listening. The dashboard shows them
@@ -22,7 +24,7 @@ Add an endpoint to `sellbird.yaml` (or `sellbird.local.yaml`):
 webhooks:
   - url: https://hooks.example.com/sellbird
     secret_env: SELLBIRD_WEBHOOK_SECRET
-    events: [reply.received, meeting.booked]   # leave out for all four
+    events: [reply.received, meeting.booked]   # leave out for all six
 ```
 
 and put a long random value in `.env`:
@@ -60,7 +62,9 @@ A `POST` with a JSON body:
 `data.person` is on every event. `reply.received` adds `intent`, `text`,
 `conversation_id` and `needs_you`; `meeting.booked` adds `meeting` (with
 `starts_at`, which may be null) and `emails_cancelled`; `lead.created` adds
-`found_via`.
+`found_via`; `email.sent` adds `campaign_id`, `step`, `kind`, `subject`,
+`message_id`, `sent_at`, `mailbox_id` and `provider`; `email.bounced` adds
+`email`, `message_id` and `subject` (only when the bounce matches a prospect).
 
 Headers: `Sellbird-Event` (the type), `Sellbird-Delivery` (the event id, the
 same on every retry, so use it to ignore duplicates) and `Sellbird-Signature`.

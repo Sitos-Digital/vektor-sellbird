@@ -1348,6 +1348,15 @@ class Handler:
                 f"Handler: BOUNCE for {prospect.email} — marked invalid, "
                 f"cancelled {cancelled} queued email(s)."
             )
+            try:
+                await self.state.record_event("email.bounced", {
+                    "person": await self.state.person_for_event(prospect.id),
+                    "email": prospect.email,
+                    "message_id": msg.in_reply_to or "",
+                    "subject": msg.subject or "",
+                })
+            except Exception as e:
+                logger.warning(f"Handler: could not record the email.bounced event: {type(e).__name__}")
         else:
             logger.warning(
                 f"Handler: bounce received ({msg.subject[:60]}) but couldn't "

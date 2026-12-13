@@ -1227,6 +1227,22 @@ class Sender:
             if prospect.status in ("new", "queued"):
                 await self.state.update_prospect_status(prospect.id, "contacted")
 
+            # Tell whoever is listening (vektor uses this for outreach_touches).
+            try:
+                await self.state.record_event("email.sent", {
+                    "person": await self.state.person_for_event(prospect.id),
+                    "campaign_id": item.get("campaign_id") or "",
+                    "step": item.get("step"),
+                    "kind": item.get("kind") or "",
+                    "subject": item.get("subject") or "",
+                    "message_id": result.message_id or "",
+                    "sent_at": now_iso,
+                    "mailbox_id": note_inbox.get("mailbox_id") or "",
+                    "provider": note_inbox.get("provider") or "",
+                })
+            except Exception as e:
+                logger.warning(f"Sender: could not record the email.sent event: {type(e).__name__}")
+
             # A sent reply belongs in its conversation thread.
             if item["kind"] == "reply" and item.get("conversation_id"):
                 try:

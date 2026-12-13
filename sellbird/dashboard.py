@@ -534,7 +534,7 @@ async def get_suite():
                 part("Your booking link", "Replies offer your own booking link, and a booking stops follow-ups.",
                      "on" if booking_url else "set", "company", f"{meetings} booked" if meetings else ""),
                 part("Stages and deals", "Everyone by stage, with deal value, next step and history.", "on", "prospects"),
-                part("Events and webhooks", "Send every reply, lead, booking and stage change to your other tools.",
+                part("Events and webhooks", "Send every reply, lead, booking, stage change, sent email and bounce to your other tools.",
                      "on" if hooks else "off", "events"),
                 part("Your agent", "Your coding agent reads Sellbird and drafts for you. Never sends on its own.",
                      "off" if agent_off else "on", "agent"),
@@ -4715,6 +4715,12 @@ def dashboard_url(host: str = "127.0.0.1", port: int = 5555) -> str:
 # token. The MCP server checks it against data/dashboard.json before it sends
 # the agent token anywhere (dashboard_auth lets it through unauthenticated).
 INSTANCE_ID = uuid.uuid4().hex
+
+
+@app.get("/healthz")
+async def healthz():
+    """Liveness for Docker/Beszel (vektor patch). No data, no token."""
+    return {"ok": True}
 
 
 @app.get("/api/instance")

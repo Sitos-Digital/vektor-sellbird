@@ -424,6 +424,8 @@ def is_public_path(method: str, path: str) -> bool:
     # ── Phase 6: which core answers here (a random id, never the token; R6-2) ──
     if path == "/api/instance":
         return True
+    if path == "/healthz":
+        return True
     if not path.startswith("/static/"):
         return False
     return all(seg not in ("", ".", "..") for seg in path[len("/static/"):].split("/"))

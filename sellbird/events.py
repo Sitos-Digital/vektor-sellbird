@@ -1,11 +1,13 @@
 """Events other tools can listen to.
 
-Four things happen to a person that another tool may want to know about:
+Six things happen to a person that another tool may want to know about:
 
 - ``lead.created``     a new person was added
 - ``reply.received``   someone wrote back
 - ``meeting.booked``   a meeting was booked with someone
 - ``stage.changed``    someone moved to another stage
+- ``email.sent``       an outbox email left the mailbox
+- ``email.bounced``    a bounce was matched to a sent email
 
 Every one is written to the ``events`` table the moment it happens, in the
 same write as the change itself, so an event can't be lost between the change
@@ -42,7 +44,8 @@ from urllib.parse import urlparse
 
 logger = logging.getLogger("sellbird.events")
 
-EVENT_TYPES = ("lead.created", "reply.received", "meeting.booked", "stage.changed")
+EVENT_TYPES = ("lead.created", "reply.received", "meeting.booked", "stage.changed",
+               "email.sent", "email.bounced")
 TEST_EVENT = "test.ping"
 API_VERSION = "2026-11-22"
 SIGNATURE_HEADER = "Sellbird-Signature"
